@@ -8,6 +8,8 @@ import org.springframework.web.bind.annotation.*;
 import com.example.demo.entity.Event;
 import com.example.demo.service.EventService;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/events")
 public class EventController {
@@ -33,7 +35,7 @@ public class EventController {
     // Créer un événement
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Event createEvent(@RequestBody Event event) {
+    public Event createEvent(@Valid @RequestBody Event event) {
         return eventService.createEvent(event);
     }
 
