@@ -1,34 +1,25 @@
 package com.example.demo.service;
 
-import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.http.HttpStatus;
 
 import com.example.demo.entity.Event;
+import com.example.demo.repository.EventRepository;
 
 @Service
 public class EventService {
 
-    private final List<Event> events = new ArrayList<>();
-    private Long nextId = 3L;
+    private final EventRepository eventRepository;
 
-    public EventService() {
-        events.add(new Event(
-            1L, "Concert étudiant", "Paris",
-            25.0, 100, 100
-        ));
-
-        events.add(new Event(
-            2L, "Conférence informatique", "Paris",
-            10.0, 50, 50
-        ));
+    public EventService(EventRepository eventRepository) {
+        this.eventRepository = eventRepository;
     }
 
     public List<Event> listEvents() {
-        return events;
+        return eventRepository.findAll();
     }
 
     public Event getEvent(Long id) {
@@ -36,17 +27,9 @@ public class EventService {
     }
 
     public Event createEvent(Event event) {
-        Event newEvent = new Event(
-            nextId++,
-            event.getName(),
-            event.getLocation(),
-            event.getPrice(),
-            event.getCapacity(),
-            event.getCapacity()
-        );
-
-        events.add(newEvent);
-        return newEvent;
+        event.setId(null);
+        event.setAvailableSeats(event.getCapacity());
+        return eventRepository.save(event);
     }
 
     public Event updateEvent(Long id, Event updatedEvent) {
@@ -58,19 +41,17 @@ public class EventService {
         event.setCapacity(updatedEvent.getCapacity());
         event.setAvailableSeats(updatedEvent.getAvailableSeats());
 
-        return event;
+        return eventRepository.save(event);
     }
 
     public void deleteEvent(Long id) {
-        events.remove(findEvent(id));
+        Event event = findEvent(id);
+        eventRepository.delete(event);
     }
 
     private Event findEvent(Long id) {
-        return events.stream()
-            .filter(event -> event.getId().equals(id))
-            .findFirst()
+        return eventRepository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Event not found"
-            ));
+                HttpStatus.NOT_FOUND, "Event not found"));
     }
 }
