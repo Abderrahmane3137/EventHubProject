@@ -5,21 +5,37 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
+
 @Entity
 public class Event {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @NotBlank
     private String name;
+
+    @NotBlank
     private String location;
-    private double price;
+
+    @NotNull
+    @PositiveOrZero
+    private Double price;
+
+    @NotNull
+    @Positive
     private Integer capacity;
+    
     private Integer availableSeats;
 
     public Event() {}
 
     public Event(Long id, String name, String location,
-                 double price, int capacity, int availableSeats) {
+                 Double price, Integer capacity, Integer availableSeats) {
         this.id = id;
         this.name = name;
         this.location = location;
@@ -40,7 +56,7 @@ public class Event {
         return location;
     }
 
-    public double getPrice() {
+    public Double getPrice() {
         return price;
     }
 
@@ -60,7 +76,7 @@ public class Event {
         this.location = location;
     }
 
-    public void setPrice(double price) {
+    public void setPrice(Double price) {
         this.price = price;
     }
 
