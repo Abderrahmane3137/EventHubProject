@@ -20,34 +20,29 @@ public class EventController {
         this.eventService = eventService;
     }
 
-    // Lister les événements
     @GetMapping
     public List<Event> listEvents() {
         return eventService.listEvents();
     }
 
-    // Consulter un événement
     @GetMapping("/{id}")
     public Event getEvent(@PathVariable("id") Long id) {
         return eventService.getEvent(id);
     }
 
-    // Créer un événement
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Event createEvent(@Valid @RequestBody Event event) {
         return eventService.createEvent(event);
     }
 
-    // Modifier un événement
     @PutMapping("/{id}")
     public Event updateEvent(
             @PathVariable("id") Long id,
-            @RequestBody Event event) {
+            @Valid @RequestBody Event event) {
         return eventService.updateEvent(id, event);
     }
 
-    // Supprimer un événement
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteEvent(@PathVariable("id") Long id) {

@@ -16,18 +16,18 @@ public class Event {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank
+    @NotBlank(message = "Le nom est obligatoire")
     private String name;
 
-    @NotBlank
+    @NotBlank(message = "La localisation est obligatoire")
     private String location;
 
-    @NotNull
-    @PositiveOrZero
+    @NotNull(message = "Le prix est obligatoire")
+    @PositiveOrZero(message = "Le prix doit être positif ou nul")
     private Double price;
 
-    @NotNull
-    @Positive
+    @NotNull(message = "La capacité est obligatoire")
+    @Positive(message = "La capacité doit être positive")
     private Integer capacity;
     
     private Integer availableSeats;
