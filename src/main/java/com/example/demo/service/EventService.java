@@ -35,11 +35,21 @@ public class EventService {
     public Event updateEvent(Long id, Event updatedEvent) {
         Event event = findEvent(id);
 
+        int bookedSeats = event.getCapacity() - event.getAvailableSeats();
+
+        if (updatedEvent.getCapacity() < bookedSeats) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "La capacité ne peut pas être inférieure au nombre de places réservées"
+            );
+        }
+
         event.setName(updatedEvent.getName());
         event.setLocation(updatedEvent.getLocation());
         event.setPrice(updatedEvent.getPrice());
         event.setCapacity(updatedEvent.getCapacity());
-        event.setAvailableSeats(updatedEvent.getAvailableSeats());
+
+        event.setAvailableSeats(updatedEvent.getCapacity() - bookedSeats);
 
         return eventRepository.save(event);
     }
