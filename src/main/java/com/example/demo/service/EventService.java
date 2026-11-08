@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.example.demo.entity.Event;
 import com.example.demo.repository.EventRepository;
@@ -63,5 +64,22 @@ public class EventService {
         return eventRepository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Event not found"));
+    }
+
+    @Transactional
+    public Event reserveSeats(Long id, Integer quantity) {
+
+        findEvent(id);
+
+        int updatedRows = eventRepository.reserveSeats(id, quantity);
+
+        if (updatedRows == 0) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Pas assez de places disponibles"
+            );
+        }
+
+        return findEvent(id);
     }
 }
