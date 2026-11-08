@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import com.example.demo.dto.ReservationRequest;
 import com.example.demo.entity.Event;
 import com.example.demo.service.EventService;
 
@@ -47,5 +48,13 @@ public class EventController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteEvent(@PathVariable("id") Long id) {
         eventService.deleteEvent(id);
+    }
+
+    @PostMapping("/{id}/reservations")
+    public Event reserveSeats(
+            @PathVariable Long id,
+            @Valid @RequestBody ReservationRequest request) {
+
+        return eventService.reserveSeats(id, request.getQuantity());
     }
 }
