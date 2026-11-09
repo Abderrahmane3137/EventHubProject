@@ -57,4 +57,12 @@ public class EventController {
 
         return eventService.reserveSeats(id, request.getQuantity());
     }
+
+    @PostMapping("/{id}/seats/release")
+    public Event releaseSeats(
+            @PathVariable Long id,
+            @Valid @RequestBody ReservationRequest request) {
+
+        return eventService.releaseSeats(id, request.getQuantity());
+    }
 }
