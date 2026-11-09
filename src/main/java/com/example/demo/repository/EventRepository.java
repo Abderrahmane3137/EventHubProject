@@ -20,4 +20,16 @@ public interface EventRepository extends JpaRepository<Event, Long> {
         @Param("id") Long id,
         @Param("quantity") Integer quantity
     );
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("""
+        UPDATE Event e
+        SET e.availableSeats = e.availableSeats + :quantity
+        WHERE e.id = :id
+        AND e.availableSeats + :quantity <= e.capacity
+        """)
+    int releaseSeats(
+        @Param("id") Long id,
+        @Param("quantity") Integer quantity
+    );
 }

@@ -82,4 +82,21 @@ public class EventService {
 
         return findEvent(id);
     }
+
+    @Transactional
+    public Event releaseSeats(Long id, Integer quantity) {
+
+        findEvent(id);
+
+        int updatedRows = eventRepository.releaseSeats(id, quantity);
+
+        if (updatedRows == 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Impossible de restituer les places"
+            );
+        }
+
+        return findEvent(id);
+    }
 }
