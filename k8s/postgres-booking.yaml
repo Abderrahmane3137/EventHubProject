@@ -1,0 +1,58 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: booking-db-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-booking
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres-booking
+  template:
+    metadata:
+      labels:
+        app: postgres-booking
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:18
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: booking_db
+            - name: POSTGRES_USER
+              value: postgres
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: eventhub-db-secret
+                  key: DB_PASSWORD
+          volumeMounts:
+            - name: booking-storage
+              mountPath: /var/lib/postgresql
+      volumes:
+        - name: booking-storage
+          persistentVolumeClaim:
+            claimName: booking-db-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-booking
+spec:
+  selector:
+    app: postgres-booking
+  ports:
+    - port: 5432
+      targetPort: 5432
