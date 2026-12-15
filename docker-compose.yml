@@ -33,6 +33,17 @@ services:
       timeout: 5s
       retries: 10
 
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   event-service:
     build: ./event-hub
     container_name: event-service
@@ -56,11 +67,27 @@ services:
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       EVENT_SERVICE_URL: http://event-service:8080
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
     depends_on:
       postgres-booking:
         condition: service_healthy
       event-service:
         condition: service_started
+      redis:
+        condition: service_healthy
+
+  notification-service:
+    build: ./notification-service
+    container_name: notification-service
+    ports:
+      - "8082:8082"
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      redis:
+        condition: service_healthy
 
 volumes:
   event-data:

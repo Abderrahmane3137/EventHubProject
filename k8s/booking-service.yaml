@@ -12,6 +12,7 @@ spec:
       labels:
         app: booking-service
     spec:
+      serviceAccountName: eventhub-sa
       containers:
         - name: booking-service
           image: eventhub-booking-service:latest
@@ -21,18 +22,19 @@ spec:
 
           resources:
             requests:
-              cpu: 100m
-              memory: 256Mi
+              cpu: "100m"
+              memory: "256Mi"
             limits:
-              cpu: 500m
-              memory: 512Mi
+              cpu: "500m"
+              memory: "512Mi"
 
           startupProbe:
             httpGet:
               path: /actuator/health/liveness
               port: 8081
             periodSeconds: 10
-            failureThreshold: 18
+            failureThreshold: 30
+            
 
           livenessProbe:
             httpGet:
@@ -60,6 +62,10 @@ spec:
                   key: DB_PASSWORD
             - name: EVENT_SERVICE_URL
               value: http://event-service:8080
+            - name: REDIS_HOST
+              value: redis
+            - name: REDIS_PORT
+              value: "6379"
 ---
 apiVersion: v1
 kind: Service

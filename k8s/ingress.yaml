@@ -22,3 +22,10 @@ spec:
                 name: booking-service
                 port:
                   number: 8081
+          - path: /notifications
+            pathType: Prefix
+            backend:
+              service:
+                name: notification-service
+                port:
+                  number: 8082

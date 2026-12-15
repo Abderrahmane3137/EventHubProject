@@ -1,5 +1,6 @@
 package com.example.booking.service;
 
+import com.example.booking.BookingEventPublisher;
 import com.example.booking.dto.EventReservationRequest;
 import com.example.booking.entity.Booking;
 import com.example.booking.repository.BookingRepository;
@@ -18,12 +19,15 @@ public class BookingService {
 
     private final BookingRepository bookingRepository;
     private final RestClient eventRestClient;
+    private final BookingEventPublisher eventPublisher;
 
     public BookingService(
             BookingRepository bookingRepository,
-            RestClient eventRestClient) {
+            RestClient eventRestClient,
+            BookingEventPublisher eventPublisher) {
         this.bookingRepository = bookingRepository;
         this.eventRestClient = eventRestClient;
+        this.eventPublisher = eventPublisher;
     }
 
     public Booking createBooking(Long eventId, Integer quantity) {
@@ -52,7 +56,17 @@ public class BookingService {
                 "PENDING_PAYMENT"
         );
 
-        return bookingRepository.save(booking);
+        Booking savedBooking = bookingRepository.save(booking);
+
+        // 4. Publier l'événement BookingCreated dans Redis
+        eventPublisher.publish(
+                "BookingCreated",
+                savedBooking.getId(),
+                savedBooking.getEventId(),
+                savedBooking.getQuantity()
+        );
+
+        return savedBooking;
     }
 
     public List<Booking> getAllBookings() {
@@ -97,7 +111,16 @@ public class BookingService {
 
         // 4. Mettre à jour le statut
         booking.setStatus("CANCELLED");
+        Booking updatedBooking = bookingRepository.save(booking);
 
-        return bookingRepository.save(booking);
+        // 5. Publier l'événement BookingCancelled dans Redis
+        eventPublisher.publish(
+                "BookingCancelled",
+                updatedBooking.getId(),
+                updatedBooking.getEventId(),
+                updatedBooking.getQuantity()
+        );
+
+        return updatedBooking;
     }
 }
